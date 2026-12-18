@@ -137,8 +137,10 @@ fun HomeScreen(
         // ---------- Karty ----------
         Row(
             modifier = Modifier
-                .offset(x = 16.dp, y = 16.dp)
-                .size(1248.dp, 540.dp),
+                .offset(y = 16.dp)
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .height(540.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             ZegarKarta(weather)

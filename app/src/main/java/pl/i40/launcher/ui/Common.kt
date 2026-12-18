@@ -93,10 +93,12 @@ fun DesignScale(content: @Composable () -> Unit) {
         modifier = Modifier.fillMaxSize().background(Kolory.Tlo),
         contentAlignment = Alignment.Center,
     ) {
-        val scale = minOf(maxWidth.value / 1280f, maxHeight.value / 720f)
+        // Skala według wysokości, a szerokość wypełnia cały ekran – bez pustych pasów po bokach.
+        val scale = maxHeight.value / 720f
+        val designWidth = maxWidth.value / scale
         val base = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(base.density * scale, 1f)) {
-            Box(Modifier.size(1280.dp, 720.dp).tloGranat()) { content() }
+            Box(Modifier.size(designWidth.dp, 720.dp).tloGranat()) { content() }
         }
     }
 }
