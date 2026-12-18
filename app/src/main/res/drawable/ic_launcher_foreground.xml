@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Prosta ikona: droga w perspektywie -->
+    <path
+        android:fillColor="#FF0B0F14"
+        android:pathData="M46,30 L62,30 L80,80 L28,80 Z" />
+    <path
+        android:strokeColor="#FF2F8FFF"
+        android:strokeWidth="3"
+        android:pathData="M46,30 L28,80 M62,30 L80,80" />
+    <path
+        android:strokeColor="#FFE8EDF3"
+        android:strokeWidth="2.5"
+        android:pathData="M54,34 L54,42 M54,50 L54,60 M54,68 L54,78" />
+</vector>
