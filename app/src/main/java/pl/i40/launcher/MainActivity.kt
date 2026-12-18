@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
 
     private var apps by mutableStateOf<List<AppInfo>>(emptyList())
     private var showDrawer by mutableStateOf(false)
+    private var homeRedirectOn by mutableStateOf(true)
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { tracker.start() }
@@ -90,6 +91,8 @@ class MainActivity : ComponentActivity() {
                     onRadioPrev = { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS) },
                     onRadioNext = { sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT) },
                     onMessage = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() },
+                    homeRedirectOn = homeRedirectOn,
+                    onEnableHomeRedirect = { openHomeRedirectSettings() },
                 )
                 if (showDrawer) {
                     AppDrawer(
@@ -119,8 +122,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun openHomeRedirectSettings() {
+        Toast.makeText(
+            this,
+            "Włącz „Launcher i40 – przycisk Home” w Ułatwieniach dostępu",
+            Toast.LENGTH_LONG,
+        ).show()
+        HomeRedirectService.openSettings(this)
+    }
+
     override fun onResume() {
         super.onResume()
+        homeRedirectOn = HomeRedirectService.isEnabled(this)
         // Odświeżenie listy aplikacji (np. po zainstalowaniu nowej).
         lifecycleScope.launch {
             apps = withContext(Dispatchers.IO) { repo.loadApps() }

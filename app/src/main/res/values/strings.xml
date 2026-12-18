@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Launcher i40</string>
+    <string name="home_redirect_nazwa">Launcher i40 – przycisk Home</string>
+    <string name="home_redirect_opis">Po naciśnięciu przycisku Home otwiera Launcher i40 zamiast fabrycznego ekranu. Usługa nie czyta treści ekranu, sprawdza tylko, czy pojawił się fabryczny launcher.</string>
 </resources>

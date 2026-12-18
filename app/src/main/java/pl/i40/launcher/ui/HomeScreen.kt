@@ -84,6 +84,8 @@ fun HomeScreen(
     onRadioPrev: () -> Unit,
     onRadioNext: () -> Unit,
     onMessage: (String) -> Unit,
+    homeRedirectOn: Boolean,
+    onEnableHomeRedirect: () -> Unit,
 ) {
     // Zmiana przypisań w doku podbija wersję, żeby przeliczyć skróty.
     var shortcutsVersion by remember { mutableStateOf(0) }
@@ -102,6 +104,22 @@ fun HomeScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
+        // ---------- Podpowiedź: włączenie przekierowania przycisku Home ----------
+        if (!homeRedirectOn) {
+            Row(
+                modifier = Modifier
+                    .offset(x = 48.dp, y = 66.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .background(Kolory.Akcent.copy(alpha = 0.15f))
+                    .border(1.dp, Kolory.Akcent.copy(alpha = 0.5f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .clickable(onClick = onEnableHomeRedirect)
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Dotknij, aby przycisk Home otwierał ten launcher", color = Kolory.Tekst, fontSize = 16.sp)
+            }
+        }
+
         // ---------- Karty ----------
         Row(
             modifier = Modifier
