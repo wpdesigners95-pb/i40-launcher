@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.Text
@@ -102,6 +103,7 @@ fun HomeScreen(
     // Częstotliwość i nazwa stacji z aplikacji radia (odświeżane co 2 s).
     var radioInfo by remember { mutableStateOf<RadioInfo?>(null) }
     var radioPermitted by remember { mutableStateOf(radioReader.isPermitted()) }
+    var radioDiag by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(radioApp?.packageName) {
         while (true) {
             radioPermitted = radioReader.isPermitted()
@@ -137,10 +139,10 @@ fun HomeScreen(
         // ---------- Karty ----------
         Row(
             modifier = Modifier
-                .offset(y = 16.dp)
+                .offset(y = 64.dp)
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth()
-                .height(540.dp),
+                .height(500.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             ZegarKarta(weather)
@@ -150,6 +152,7 @@ fun HomeScreen(
                 info = radioInfo,
                 permitted = radioPermitted,
                 onPermission = { radioReader.openPermissionSettings() },
+                onDiagnostics = { radioDiag = radioReader.diagnostics(radioApp?.packageName) },
                 onOpen = { launchOrPick(AppRepository.KEY_RADIO, radioApp) },
                 onPick = { pickFor = AppRepository.KEY_RADIO },
                 onPrev = onRadioPrev,
@@ -196,6 +199,25 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+    radioDiag?.let { text ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { radioDiag = null },
+            confirmButton = {
+                Text(
+                    "Zamknij", color = Kolory.Akcent, fontSize = 18.sp,
+                    modifier = Modifier.clickable { radioDiag = null }.padding(12.dp),
+                )
+            },
+            title = { Text("Co widzi launcher z radia", fontSize = 22.sp) },
+            text = {
+                Text(
+                    text, fontSize = 15.sp,
+                    modifier = Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                )
+            },
+        )
     }
 
     pickFor?.let { key ->
@@ -367,6 +389,7 @@ private fun RadioKarta(
     info: RadioInfo?,
     permitted: Boolean,
     onPermission: () -> Unit,
+    onDiagnostics: () -> Unit,
     onOpen: () -> Unit,
     onPick: () -> Unit,
     onPrev: () -> Unit,
@@ -389,7 +412,11 @@ private fun RadioKarta(
             .padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("FM", color = Kolory.Tekst, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium)
+            // Dotknięcie „FM” pokazuje, co launcher widzi z aplikacji radia (diagnostyka).
+            Text(
+                "FM", color = Kolory.Tekst, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.clickable(onClick = onDiagnostics),
+            )
             Spacer(Modifier.weight(1f))
             Text(
                 text = info?.frequency ?: "--.--",
