@@ -18,7 +18,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // Podpisywanie kluczem debug, żeby wersję release dało się od razu zainstalować w radiu.
             signingConfig = signingConfigs.getByName("debug")
         }

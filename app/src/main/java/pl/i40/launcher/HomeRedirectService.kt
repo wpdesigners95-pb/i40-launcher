@@ -1,6 +1,8 @@
 package pl.i40.launcher
 
 import android.accessibilityservice.AccessibilityService
+import android.app.ActivityOptions
+import android.view.KeyEvent
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -31,9 +33,24 @@ class HomeRedirectService : AccessibilityService() {
         if (pkg == packageName) return
         if (pkg !in factoryLaunchers) return
 
-        // Ochrona przed zapętleniem: najwyżej jedno przełączenie na 800 ms.
+        openLauncher()
+    }
+
+    /**
+     * Jeśli przycisk Home w radiu jest zwykłym klawiszem Androida, łapiemy go od razu
+     * (wtedy fabryczny ekran w ogóle się nie pokaże). Jeśli producent obsługuje go inaczej,
+     * zadziała zapasowo wykrywanie fabrycznego ekranu powyżej.
+     */
+    override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_HOME) return false
+        if (event.action == KeyEvent.ACTION_UP) openLauncher(force = true)
+        return true
+    }
+
+    private fun openLauncher(force: Boolean = false) {
+        // Ochrona przed zapętleniem: najwyżej jedno przełączenie na 600 ms.
         val now = System.currentTimeMillis()
-        if (now - lastRedirect < 800) return
+        if (!force && now - lastRedirect < 600) return
         lastRedirect = now
 
         val intent = Intent(this, MainActivity::class.java).addFlags(
@@ -42,7 +59,7 @@ class HomeRedirectService : AccessibilityService() {
                 Intent.FLAG_ACTIVITY_NO_ANIMATION
         )
         try {
-            startActivity(intent)
+            startActivity(intent, ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle())
         } catch (_: Exception) {
         }
     }

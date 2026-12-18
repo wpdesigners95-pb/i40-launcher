@@ -108,7 +108,7 @@ fun HomeScreen(
         if (!homeRedirectOn) {
             Row(
                 modifier = Modifier
-                    .offset(x = 48.dp, y = 66.dp)
+                    .offset(x = 16.dp, y = 66.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                     .background(Kolory.Akcent.copy(alpha = 0.15f))
                     .border(1.dp, Kolory.Akcent.copy(alpha = 0.5f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
@@ -123,8 +123,8 @@ fun HomeScreen(
         // ---------- Karty ----------
         Row(
             modifier = Modifier
-                .offset(x = 48.dp, y = 120.dp)
-                .size(1184.dp, 360.dp),
+                .offset(x = 16.dp, y = 120.dp)
+                .size(1248.dp, 360.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             ZegarKarta(weather)
@@ -157,7 +157,7 @@ fun HomeScreen(
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .height(128.dp)
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = 4.dp),
         ) {
             for (cell in 0 until 7) {
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
