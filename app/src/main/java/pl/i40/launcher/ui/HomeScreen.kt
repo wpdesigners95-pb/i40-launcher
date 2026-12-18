@@ -108,7 +108,7 @@ fun HomeScreen(
         if (!homeRedirectOn) {
             Row(
                 modifier = Modifier
-                    .offset(x = 16.dp, y = 66.dp)
+                    .offset(x = 360.dp, y = 8.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                     .background(Kolory.Akcent.copy(alpha = 0.15f))
                     .border(1.dp, Kolory.Akcent.copy(alpha = 0.5f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
@@ -123,8 +123,8 @@ fun HomeScreen(
         // ---------- Karty ----------
         Row(
             modifier = Modifier
-                .offset(x = 16.dp, y = 120.dp)
-                .size(1248.dp, 360.dp),
+                .offset(x = 16.dp, y = 16.dp)
+                .size(1248.dp, 540.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             ZegarKarta(weather)
@@ -260,7 +260,7 @@ private fun RowScope.PredkoscKarta(speed: SpeedState) {
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(190.dp)
+                .height(300.dp)
         ) {
             val fx = size.width / 480f
             val fy = size.height / 190f
@@ -284,8 +284,8 @@ private fun RowScope.PredkoscKarta(speed: SpeedState) {
         Canvas(
             Modifier
                 .align(Alignment.BottomCenter)
-                .offset(y = (-33).dp)
-                .size(200.dp, 28.dp)
+                .offset(y = (-38).dp)
+                .size(240.dp, 32.dp)
         ) {
             val w = size.width
             val h = size.height
@@ -308,8 +308,8 @@ private fun RowScope.PredkoscKarta(speed: SpeedState) {
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 44.dp)
-                .size(157.dp, 126.dp),
+                .padding(bottom = 50.dp)
+                .size(190.dp, 152.dp),
         )
 
         // Kropka GPS
@@ -326,7 +326,7 @@ private fun RowScope.PredkoscKarta(speed: SpeedState) {
         Row(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 44.dp),
+                .padding(top = 64.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             Text(
