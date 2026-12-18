@@ -120,22 +120,6 @@ fun HomeScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
-        // ---------- Podpowiedź: włączenie przekierowania przycisku Home ----------
-        if (!homeRedirectOn) {
-            Row(
-                modifier = Modifier
-                    .offset(x = 360.dp, y = 8.dp)
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    .background(Kolory.Akcent.copy(alpha = 0.15f))
-                    .border(1.dp, Kolory.Akcent.copy(alpha = 0.5f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    .clickable(onClick = onEnableHomeRedirect)
-                    .padding(horizontal = 18.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Dotknij, aby przycisk Home otwierał ten launcher", color = Kolory.Tekst, fontSize = 16.sp)
-            }
-        }
-
         // ---------- Karty ----------
         Row(
             modifier = Modifier
@@ -172,6 +156,27 @@ fun HomeScreen(
                     )
                 )
         )
+
+        // ---------- Podpowiedź: włączenie przekierowania przycisku Home ----------
+        // (na karcie zegara, pod datą – rysowana na wierzchu, żeby dało się ją kliknąć)
+        if (!homeRedirectOn) {
+            Box(
+                modifier = Modifier
+                    .offset(x = 32.dp, y = 290.dp)
+                    .width(288.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .background(Kolory.Akcent.copy(alpha = 0.18f))
+                    .border(1.dp, Kolory.Akcent.copy(alpha = 0.6f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .clickable(onClick = onEnableHomeRedirect)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "Dotknij, aby przycisk Home otwierał ten launcher",
+                    color = Kolory.Tekst, fontSize = 16.sp, lineHeight = 20.sp, textAlign = TextAlign.Center,
+                )
+            }
+        }
 
         // ---------- Dok ----------
         Row(
