@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import pl.i40.launcher.data.AppInfo
 import pl.i40.launcher.data.AppRepository
+import pl.i40.launcher.data.FytRadio
 import pl.i40.launcher.data.LocationTracker
 import pl.i40.launcher.data.RadioInfoReader
 import pl.i40.launcher.data.WeatherRepository
@@ -39,6 +40,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var tracker: LocationTracker
     private lateinit var weatherRepo: WeatherRepository
     private lateinit var radioReader: RadioInfoReader
+    private lateinit var fytRadio: FytRadio
 
     private var apps by mutableStateOf<List<AppInfo>>(emptyList())
     private var showDrawer by mutableStateOf(false)
@@ -57,6 +59,8 @@ class MainActivity : ComponentActivity() {
         tracker = LocationTracker(this)
         weatherRepo = WeatherRepository(this)
         radioReader = RadioInfoReader(this)
+        fytRadio = FytRadio(this)
+        fytRadio.connect()
 
         // Launcher: przycisk Wstecz tylko zamyka listę aplikacji.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -67,6 +71,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val speed by tracker.speed.collectAsStateWithLifecycle()
+            val fyt by fytRadio.state.collectAsStateWithLifecycle()
             var weather by remember { mutableStateOf(weatherRepo.cached()) }
 
             // Sprawdzanie, czy GPS wciąż ma sygnał.
@@ -96,12 +101,15 @@ class MainActivity : ComponentActivity() {
                     speed = speed,
                     weather = weather,
                     onOpenDrawer = { showDrawer = true },
-                    onRadioPrev = { sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS) },
-                    onRadioNext = { sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT) },
+                    onRadioPrev = { if (!fytRadio.prevStation()) sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS) },
+                    onRadioNext = { if (!fytRadio.nextStation()) sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT) },
                     onMessage = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() },
                     homeRedirectOn = homeRedirectOn,
                     onEnableHomeRedirect = { openHomeRedirectSettings() },
                     radioReader = radioReader,
+                    fytConnected = fyt.connected,
+                    fytInfo = fyt.info,
+                    fytDiagnostics = { fytRadio.diagnostics() },
                 )
                 if (showDrawer) {
                     AppDrawer(

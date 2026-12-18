@@ -90,6 +90,9 @@ fun HomeScreen(
     homeRedirectOn: Boolean,
     onEnableHomeRedirect: () -> Unit,
     radioReader: RadioInfoReader,
+    fytConnected: Boolean,
+    fytInfo: RadioInfo,
+    fytDiagnostics: () -> String,
 ) {
     // Zmiana przypisań w doku podbija wersję, żeby przeliczyć skróty.
     var shortcutsVersion by remember { mutableStateOf(0) }
@@ -133,10 +136,11 @@ fun HomeScreen(
             PredkoscKarta(speed)
             RadioKarta(
                 radioApp = radioApp,
-                info = radioInfo,
-                permitted = radioPermitted,
+                // Najpierw dane z usługi FYT (radio fabryczne), w zapasie powiadomienia / sesje.
+                info = if (fytInfo.frequency != null) fytInfo else radioInfo,
+                permitted = radioPermitted || fytConnected,
                 onPermission = { radioReader.openPermissionSettings() },
-                onDiagnostics = { radioDiag = radioReader.diagnostics(radioApp?.packageName) },
+                onDiagnostics = { radioDiag = fytDiagnostics() + "\n\n" + radioReader.diagnostics(radioApp?.packageName) },
                 onOpen = { launchOrPick(AppRepository.KEY_RADIO, radioApp) },
                 onPick = { pickFor = AppRepository.KEY_RADIO },
                 onPrev = onRadioPrev,
