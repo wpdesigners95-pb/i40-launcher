@@ -166,7 +166,7 @@ fun HomeScreen(
         if (!homeRedirectOn) {
             Box(
                 modifier = Modifier
-                    .offset(x = 32.dp, y = 290.dp)
+                    .offset(x = 32.dp, y = 470.dp)
                     .width(288.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
                     .background(Kolory.Akcent.copy(alpha = 0.18f))
@@ -261,16 +261,17 @@ private fun RowScope.ZegarKarta(weather: Weather?) {
             .karta()
             .padding(horizontal = 28.dp, vertical = 30.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(now.format(FMT_GODZINA), color = Kolory.Tekst, fontSize = 92.sp, lineHeight = 92.sp, fontWeight = FontWeight.Light)
         Spacer(Modifier.height(12.dp))
         Text(now.format(FMT_DATA), color = Kolory.Tekst2, fontSize = 22.sp)
         Spacer(Modifier.height(4.dp))
         Text(now.format(FMT_DZIEN), color = Kolory.Akcent, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(40.dp))
         Box(
             Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(0.85f)
                 .height(1.dp)
                 .background(
                     Brush.horizontalGradient(
@@ -278,7 +279,7 @@ private fun RowScope.ZegarKarta(weather: Weather?) {
                     )
                 )
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(28.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             SvgIcon(Ikony.CHMURA, 46.dp, Kolory.Akcent, strokeWidth = 1.5f)
             Spacer(Modifier.width(14.dp))
@@ -420,62 +421,68 @@ private fun RadioKarta(
             .combinedClickable(onClick = onOpen, onLongClick = onPick)
             .padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 20.dp),
     ) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            // Dotknięcie „FM” pokazuje, co launcher widzi z aplikacji radia (diagnostyka).
-            Text(
-                "FM", color = Kolory.Tekst, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.clickable(onClick = onDiagnostics),
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = info?.frequency ?: "--.--",
-                color = Kolory.Tekst, fontSize = 52.sp, lineHeight = 52.sp,
-            )
-            Spacer(Modifier.width(6.dp))
-            Text("MHz", color = Kolory.Tekst2, fontSize = 18.sp, modifier = Modifier.padding(bottom = 6.dp))
-        }
-        Spacer(Modifier.height(10.dp))
-        if (permitted) {
-            Text(
-                text = info?.station ?: "",
-                color = Kolory.Akcent, fontSize = 20.sp, fontWeight = FontWeight.Medium,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-            )
-        } else {
-            Text(
-                text = "Dotknij, aby pokazywać stację",
-                color = Kolory.Akcent, fontSize = 15.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                    .clickable(onClick = onPermission)
-                    .padding(vertical = 6.dp),
-            )
-        }
-
-        Canvas(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(vertical = 10.dp)
+        // Nagłówek i fale razem, wyśrodkowane w pionie – bez pustej przestrzeni pod „FM”.
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.Center,
         ) {
-            val n = 28
-            val bw = 4.dp.toPx()
-            val gap = 5.dp.toPx()
-            val total = n * bw + (n - 1) * gap
-            var x = (size.width - total) / 2
-            for (i in 0 until n) {
-                val h = (24 + 80 * abs(sin(i * 0.9f + phase) * cos(i * 0.37f))).dp.toPx()
-                drawRoundRect(
-                    color = barColors[i % barColors.size].copy(alpha = 0.85f),
-                    topLeft = Offset(x, (size.height - h) / 2),
-                    size = Size(bw, h),
-                    cornerRadius = CornerRadius(bw / 2),
+            Row(verticalAlignment = Alignment.Bottom) {
+                // Dotknięcie „FM” pokazuje, co launcher widzi z aplikacji radia (diagnostyka).
+                Text(
+                    "FM", color = Kolory.Tekst, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium,
+                    modifier = Modifier.clickable(onClick = onDiagnostics),
                 )
-                x += bw + gap
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = info?.frequency ?: "--.--",
+                    color = Kolory.Tekst, fontSize = 52.sp, lineHeight = 52.sp,
+                )
+                Spacer(Modifier.width(6.dp))
+                Text("MHz", color = Kolory.Tekst2, fontSize = 18.sp, modifier = Modifier.padding(bottom = 6.dp))
             }
+            if (permitted) {
+                if (info?.station != null) Text(
+                    text = info.station,
+                    color = Kolory.Akcent, fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                Text(
+                    text = "Dotknij, aby pokazywać stację",
+                    color = Kolory.Akcent, fontSize = 15.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                        .clickable(onClick = onPermission)
+                        .padding(vertical = 6.dp),
+                )
+            }
+
+            Spacer(Modifier.height(24.dp))
+            Canvas(
+                Modifier
+                    .fillMaxWidth()
+                    .height(150.dp)
+            ) {
+                val n = 28
+                val bw = 4.dp.toPx()
+                val gap = 5.dp.toPx()
+                val total = n * bw + (n - 1) * gap
+                var x = (size.width - total) / 2
+                for (i in 0 until n) {
+                    val h = (24 + 80 * abs(sin(i * 0.9f + phase) * cos(i * 0.37f))).dp.toPx()
+                    drawRoundRect(
+                        color = barColors[i % barColors.size].copy(alpha = 0.85f),
+                        topLeft = Offset(x, (size.height - h) / 2),
+                        size = Size(bw, h),
+                        cornerRadius = CornerRadius(bw / 2),
+                    )
+                    x += bw + gap
+                }
+            }
+
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {

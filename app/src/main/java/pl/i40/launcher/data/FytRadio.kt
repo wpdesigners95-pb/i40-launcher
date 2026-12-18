@@ -82,8 +82,8 @@ class FytRadio(private val context: Context) : ServiceConnection {
             try {
                 val m = getRemoteModule(service, MODULE_RADIO) ?: return@post
                 module = m
-                for (c in listOf(U_BAND, U_FREQ, U_RDS_CHANNEL_TEXT, U_PS_TEXT)) register(m, c)
                 _state.value = _state.value.copy(connected = true)
+                for (c in listOf(U_BAND, U_FREQ, U_RDS_CHANNEL_TEXT, U_PS_TEXT)) register(m, c)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(connected = false)
             }
