@@ -1,5 +1,7 @@
 # Launcher i40 – instrukcja
 
+## ⬇ [POBIERZ APK](https://github.com/wpdesigners95-pb/i40-launcher/releases/latest/download/I40Launcher.apk)
+
 Własny ekran główny do radia z Androidem w Hyundaiu i40 (1280×720).
 Zegar i data po polsku, pogoda, prędkość z GPS, karta radia FM i dok z 6 skrótami, które ustawiasz sam.
 
