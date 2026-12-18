@@ -57,6 +57,8 @@ import kotlinx.coroutines.delay
 import pl.i40.launcher.R
 import pl.i40.launcher.data.AppInfo
 import pl.i40.launcher.data.AppRepository
+import pl.i40.launcher.data.RadioInfo
+import pl.i40.launcher.data.RadioInfoReader
 import pl.i40.launcher.data.SpeedState
 import pl.i40.launcher.data.Weather
 import java.time.LocalDateTime
@@ -86,6 +88,7 @@ fun HomeScreen(
     onMessage: (String) -> Unit,
     homeRedirectOn: Boolean,
     onEnableHomeRedirect: () -> Unit,
+    radioReader: RadioInfoReader,
 ) {
     // Zmiana przypisań w doku podbija wersję, żeby przeliczyć skróty.
     var shortcutsVersion by remember { mutableStateOf(0) }
@@ -95,6 +98,17 @@ fun HomeScreen(
         AppRepository.DOCK_KEYS.map { repo.resolveShortcut(it, apps) }
     }
     val radioApp = remember(apps, shortcutsVersion) { repo.resolveShortcut(AppRepository.KEY_RADIO, apps) }
+
+    // Częstotliwość i nazwa stacji z aplikacji radia (odświeżane co 2 s).
+    var radioInfo by remember { mutableStateOf<RadioInfo?>(null) }
+    var radioPermitted by remember { mutableStateOf(radioReader.isPermitted()) }
+    LaunchedEffect(radioApp?.packageName) {
+        while (true) {
+            radioPermitted = radioReader.isPermitted()
+            radioInfo = radioReader.read(radioApp?.packageName)
+            delay(2000)
+        }
+    }
 
     fun launchOrPick(key: String, app: AppInfo?) {
         if (app == null || !repo.launch(app.packageName)) {
@@ -131,6 +145,9 @@ fun HomeScreen(
             PredkoscKarta(speed)
             RadioKarta(
                 radioApp = radioApp,
+                info = radioInfo,
+                permitted = radioPermitted,
+                onPermission = { radioReader.openPermissionSettings() },
                 onOpen = { launchOrPick(AppRepository.KEY_RADIO, radioApp) },
                 onPick = { pickFor = AppRepository.KEY_RADIO },
                 onPrev = onRadioPrev,
@@ -345,6 +362,9 @@ private fun RowScope.PredkoscKarta(speed: SpeedState) {
 @Composable
 private fun RadioKarta(
     radioApp: AppInfo?,
+    info: RadioInfo?,
+    permitted: Boolean,
+    onPermission: () -> Unit,
     onOpen: () -> Unit,
     onPick: () -> Unit,
     onPrev: () -> Unit,
@@ -367,14 +387,34 @@ private fun RadioKarta(
             .padding(start = 28.dp, end = 28.dp, top = 28.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("FM", color = Kolory.Tekst2, fontSize = 20.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text("FM", color = Kolory.Tekst, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.weight(1f))
             Text(
-                text = "Radio",
+                text = info?.frequency ?: "--.--",
                 color = Kolory.Tekst, fontSize = 52.sp, lineHeight = 52.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(24.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("MHz", color = Kolory.Tekst2, fontSize = 18.sp, modifier = Modifier.padding(bottom = 6.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        if (permitted) {
+            Text(
+                text = info?.station ?: "",
+                color = Kolory.Akcent, fontSize = 20.sp, fontWeight = FontWeight.Medium,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            Text(
+                text = "Dotknij, aby pokazywać stację",
+                color = Kolory.Akcent, fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                    .clickable(onClick = onPermission)
+                    .padding(vertical = 6.dp),
+            )
         }
 
         Canvas(

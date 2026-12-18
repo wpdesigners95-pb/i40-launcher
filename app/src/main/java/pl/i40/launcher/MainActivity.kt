@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import pl.i40.launcher.data.AppInfo
 import pl.i40.launcher.data.AppRepository
 import pl.i40.launcher.data.LocationTracker
+import pl.i40.launcher.data.RadioInfoReader
 import pl.i40.launcher.data.WeatherRepository
 import pl.i40.launcher.ui.AppDrawer
 import pl.i40.launcher.ui.DesignScale
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var repo: AppRepository
     private lateinit var tracker: LocationTracker
     private lateinit var weatherRepo: WeatherRepository
+    private lateinit var radioReader: RadioInfoReader
 
     private var apps by mutableStateOf<List<AppInfo>>(emptyList())
     private var showDrawer by mutableStateOf(false)
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
         repo = AppRepository(this)
         tracker = LocationTracker(this)
         weatherRepo = WeatherRepository(this)
+        radioReader = RadioInfoReader(this)
 
         // Launcher: przycisk Wstecz tylko zamyka listę aplikacji.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -93,6 +96,7 @@ class MainActivity : ComponentActivity() {
                     onMessage = { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() },
                     homeRedirectOn = homeRedirectOn,
                     onEnableHomeRedirect = { openHomeRedirectSettings() },
+                    radioReader = radioReader,
                 )
                 if (showDrawer) {
                     AppDrawer(

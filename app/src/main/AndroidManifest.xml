@@ -44,6 +44,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Odczyt częstotliwości i nazwy stacji z aplikacji radia -->
+        <service
+            android:name=".data.MediaListenerService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Przekierowanie fizycznego przycisku Home na Launcher i40 -->
         <service
             android:name=".HomeRedirectService"
